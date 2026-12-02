@@ -59,3 +59,27 @@ def ang_vel_cmd_levels(
             ).tolist()
 
     return torch.tensor(ranges.ang_vel_z[1], device=env.device)
+
+
+def arm_motion_levels(
+    env: ManagerBasedRLEnv,
+    env_ids: Sequence[int],
+    command_name: str = "arm_motion",
+    reward_term_name: str = "track_lin_vel_xy",
+    step: float = 0.1,
+) -> torch.Tensor:
+    """Let the arms move further from their default pose once walking is going well.
+
+    Same rule as lin_vel_cmd_levels: once per episode length, if the velocity tracking reward is
+    above 80% of its maximum, raise the arm command's level by `step` (up to 1.0).
+    """
+    arm_cfg = env.command_manager.get_term(command_name).cfg
+
+    reward_term = env.reward_manager.get_term_cfg(reward_term_name)
+    reward = torch.mean(env.reward_manager._episode_sums[reward_term_name][env_ids]) / env.max_episode_length_s
+
+    if env.common_step_counter % env.max_episode_length == 0:
+        if reward > reward_term.weight * 0.8:
+            arm_cfg.level = min(arm_cfg.level + step, 1.0)
+
+    return torch.tensor(arm_cfg.level, device=env.device)
