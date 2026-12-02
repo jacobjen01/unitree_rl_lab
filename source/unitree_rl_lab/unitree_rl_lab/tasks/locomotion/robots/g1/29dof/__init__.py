@@ -32,3 +32,14 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"unitree_rl_lab.tasks.locomotion.agents.rsl_rl_ppo_cfg:ShortPPORunnerCfg",
     },
 )
+
+gym.register(
+    id="Unitree-G1-29dof-Velocity-SteadyPivot",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.steady_pivot_env_cfg:SteadyPivotRobotEnvCfg",
+        "play_env_cfg_entry_point": f"{__name__}.steady_pivot_env_cfg:SteadyPivotRobotPlayEnvCfg",
+        "rsl_rl_cfg_entry_point": f"unitree_rl_lab.tasks.locomotion.agents.rsl_rl_ppo_cfg:ShortPPORunnerCfg",
+    },
+)
