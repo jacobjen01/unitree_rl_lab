@@ -1,8 +1,9 @@
-"""G1 29-DoF SteadyPivot task where the policy controls only legs + waist, and the arms are moved
-around by something else (in sim: a random arm motion generator; on the robot: the Meta Quest
-arm teleop).
+"""G1 29-DoF locomotion where the policy controls only legs + waist (WIP).
 
-What is different from SteadyPivot:
+The arms are moved by something else: in sim a random arm motion generator, on the robot the Meta
+Quest arm teleop. Everything else is the Locomotion task (locomotion_env_cfg.py).
+
+What is different from Locomotion:
   1. Actions: only the 12 leg joints + 3 waist joints (15 instead of 29).
   2. Arms: the `arm_motion` command moves the 14 arm joints to random poses at random speeds.
      A curriculum starts with small arm movements and makes them bigger as walking gets good.
@@ -10,9 +11,11 @@ What is different from SteadyPivot:
   4. Rewards: no arm penalties (the policy can't control the arms), and the joint penalties only
      look at legs + waist. Arm contacts with the body don't count as "undesired contacts".
 
-Observations are unchanged: the policy still sees all 29 joints, so it knows where the arms are.
-Because actions are now 15 instead of 29, policies from the other tasks can't be resumed here,
-and g1_ctrl needs changes before it can run this policy (it assumes the policy drives all 29).
+Observations are the same as Locomotion: the policy still sees all 29 joints (so it knows where the
+arms are) and the gait clock. Because actions are 15 instead of 29, policies from Locomotion can't
+be resumed here, and g1_ctrl needs changes before it can run this policy (it assumes the policy
+drives all 29). Runs of the earlier SteadyArms task (built on SteadyPivot, without the gait clock)
+can't be played or resumed with this task.
 """
 
 from isaaclab.managers import CurriculumTermCfg as CurrTerm
@@ -22,7 +25,7 @@ from isaaclab.utils import configclass
 
 from unitree_rl_lab.tasks.locomotion import mdp
 
-from .steady_pivot_env_cfg import SteadyPivotRobotEnvCfg
+from .locomotion_env_cfg import LocomotionEnvCfg
 
 LEG_WAIST_JOINTS = [".*_hip_.*", ".*_knee_.*", ".*_ankle_.*", "waist_.*"]
 ARM_JOINTS = [".*_shoulder_.*", ".*_elbow_.*", ".*_wrist_.*"]
@@ -43,7 +46,7 @@ ARM_RANGES = {
 
 
 @configclass
-class SteadyArmsRobotEnvCfg(SteadyPivotRobotEnvCfg):
+class LocomotionLegsOnlyEnvCfg(LocomotionEnvCfg):
     def __post_init__(self):
         super().__post_init__()
 
@@ -83,7 +86,7 @@ class SteadyArmsRobotEnvCfg(SteadyPivotRobotEnvCfg):
 
 
 @configclass
-class SteadyArmsRobotPlayEnvCfg(SteadyArmsRobotEnvCfg):
+class LocomotionLegsOnlyPlayEnvCfg(LocomotionLegsOnlyEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         self.scene.num_envs = 32

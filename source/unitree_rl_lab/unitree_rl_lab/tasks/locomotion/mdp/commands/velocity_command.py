@@ -14,7 +14,7 @@ class UniformLevelVelocityCommandCfg(UniformVelocityCommandCfg):
     limit_ranges: UniformVelocityCommandCfg.Ranges = MISSING
 
 
-class PivotVelocityCommand(UniformVelocityCommand):
+class TurnInPlaceVelocityCommand(UniformVelocityCommand):
     """Uniform velocity command where a share of envs get a pure turn-in-place command.
 
     With independent uniform sampling of (vx, vy, wz), commands with ~zero linear velocity and a
@@ -23,9 +23,9 @@ class PivotVelocityCommand(UniformVelocityCommand):
     |wz| in [min_turn_ang_vel, max of ranges.ang_vel_z] with a random sign.
     """
 
-    cfg: PivotVelocityCommandCfg
+    cfg: TurnInPlaceVelocityCommandCfg
 
-    def __init__(self, cfg: PivotVelocityCommandCfg, env):
+    def __init__(self, cfg: TurnInPlaceVelocityCommandCfg, env):
         super().__init__(cfg, env)
         self.is_turning_env = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
 
@@ -59,8 +59,8 @@ class PivotVelocityCommand(UniformVelocityCommand):
 
 
 @configclass
-class PivotVelocityCommandCfg(UniformLevelVelocityCommandCfg):
-    class_type: type = PivotVelocityCommand
+class TurnInPlaceVelocityCommandCfg(UniformLevelVelocityCommandCfg):
+    class_type: type = TurnInPlaceVelocityCommand
 
     rel_turning_envs: float = 0.0
     """Probability that a resampled env gets a pure turn-in-place command (vx = vy = 0)."""
